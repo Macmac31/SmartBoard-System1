@@ -1,18 +1,49 @@
 (function(){
-  const el=(t,css,text)=>{const e=document.createElement(t);e.style.cssText=css||'';if(text)e.textContent=text;return e};
-  const btn=el('button','position:fixed;right:24px;bottom:96px;z-index:60;background:#315f53;color:#fff;border:0;border-radius:30px;padding:13px 18px;cursor:pointer','Ask AI');
-  const box=el('div','position:fixed;right:24px;bottom:152px;z-index:60;width:min(340px,calc(100vw - 48px));height:min(420px,60vh);display:none;flex-direction:column;background:#fff;color:#17251f;border:1px solid #ccd5d0;border-radius:14px;box-shadow:0 12px 40px #0003');
-  const log=el('div','flex:1;overflow:auto;padding:12px;font-size:13px');
-  const form=el('form','display:flex;gap:6px;padding:10px;border-top:1px solid #ccd5d0');
-  const input=el('input','flex:1;min-width:0;padding:8px;border:1px solid #ccd5d0;border-radius:8px;background:#fff;color:#17251f');
-  input.placeholder='Ask about rooms or payments';input.maxLength=1000;
-  const send=el('button','background:#315f53;color:#fff;border:0;border-radius:8px;padding:8px 12px','Send');
-  const say=(text,mine)=>{const m=el('div','white-space:pre-wrap;margin:6px 0;padding:8px 10px;border-radius:10px;background:'+(mine?'#dcebe4':'#f1f3f2'),text);log.append(m);log.scrollTop=log.scrollHeight;return m};
-  form.append(input,send);box.append(log,form);document.body.append(box,btn);
-  let owner=null;
-  btn.onclick=()=>{box.style.display=box.style.display=='none'?'flex':'none';input.focus()};
-  form.onsubmit=async e=>{e.preventDefault();const q=input.value.trim();if(!q||send.disabled)return;input.value='';say(q,true);const m=say('Thinking...');send.disabled=true;
-    try{m.textContent=(await api('POST','/chat',{message:q})).reply}catch(x){m.textContent=x.message}send.disabled=false;log.scrollTop=log.scrollHeight};
-  // show only when signed in, and clear the window when the account changes
-  setInterval(()=>{const id=U?U.id:null;btn.hidden=!id;if(id!==owner){owner=id;log.textContent='';box.style.display='none'}},500);
+const css=document.createElement('style');
+css.textContent=`
+#ai{--ac:var(--forest,#315f53);--bg:#fff;--fg:#17251f;--soft:#f2f5f3;--line:#e1e7e4;font-family:'DM Sans',system-ui,sans-serif}
+html[data-theme=dark] #ai{--bg:#18201d;--fg:#eef3f0;--soft:#232d29;--line:#33403a}
+#ai [hidden]{display:none!important}
+#ai button{font:inherit;cursor:pointer;box-shadow:none;margin:0}
+#ai .fab{position:fixed;right:24px;bottom:96px;z-index:60;width:56px;height:56px;border-radius:50%;border:0;padding:0;background:var(--ac);color:#fff;display:grid;place-items:center;box-shadow:0 8px 24px #0004}
+#ai .win{position:fixed;right:24px;bottom:164px;z-index:60;width:min(370px,calc(100vw - 32px));height:min(520px,calc(100vh - 190px));display:flex;flex-direction:column;overflow:hidden;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 60px #0004;animation:aiIn .2s ease}
+@keyframes aiIn{from{opacity:0;transform:translateY(10px)}}
+#ai header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--ac);color:#fff}
+#ai header b{display:block;font-size:14px}#ai header small{font-size:11px;opacity:.8}
+#ai header button{background:none;border:0;color:#fff;font-size:22px;padding:0 4px}
+#ai .log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;font-size:13px;line-height:1.5}
+#ai .msg{max-width:85%;padding:9px 13px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);align-self:flex-start;border-bottom-left-radius:4px}
+#ai .me{background:var(--ac);color:#fff;align-self:flex-end;border-radius:14px 14px 4px 14px}
+#ai .wait{opacity:.6;animation:aiP 1s infinite alternate}@keyframes aiP{to{opacity:.25}}
+#ai .chips{display:flex;flex-wrap:wrap;gap:6px}
+#ai .chips button{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:20px;padding:6px 11px;font-size:12px}
+#ai form{display:flex;flex-direction:row;gap:8px;padding:12px;margin:0;border-top:1px solid var(--line)}
+#ai input{flex:1;min-width:0;margin:0;padding:10px 14px;border:1px solid var(--line);border-radius:22px;background:var(--soft);color:var(--fg);font:inherit;font-size:13px}
+#ai form button{background:var(--ac);color:#fff;border:0;border-radius:22px;padding:0 16px;font-size:13px}
+#ai form button:disabled{opacity:.5}
+@media print{#ai{display:none}}`;
+document.head.appendChild(css);
+const root=document.createElement('div');root.id='ai';root.hidden=true;
+root.innerHTML=`<div class="win" role="dialog" aria-label="SmartBoard Assistant" hidden><header><div><b>SmartBoard Assistant</b><small>Powered by Gemini AI</small></div><button type="button" aria-label="Close chat">&times;</button></header><div class="log" aria-live="polite"></div><form><input maxlength="1000" placeholder="Type your question..." aria-label="Your question"><button>Send</button></form></div>
+<button type="button" class="fab" aria-label="Open AI assistant"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg></button>`;
+document.body.appendChild(root);
+const $$=s=>root.querySelector(s),win=$$('.win'),log=$$('.log'),form=$$('form'),input=$$('input'),send=$$('form button');
+let owner=null,busy=false;
+const say=(text,cls)=>{const m=document.createElement('div');m.className='msg '+(cls||'');m.textContent=text;log.append(m);log.scrollTop=log.scrollHeight;return m};
+async function ask(q){
+  q=q.trim();if(!q||busy)return;busy=send.disabled=true;input.value='';log.querySelector('.chips')?.remove();
+  say(q,'me');const m=say('Typing...','wait'),who=owner;
+  try{const r=await api('POST','/chat',{message:q});if(who===owner)m.textContent=r.reply.replace(/\*\*/g,'')}catch(x){m.textContent=x.message}
+  m.classList.remove('wait');busy=send.disabled=false;log.scrollTop=log.scrollHeight;
+}
+function welcome(){
+  log.textContent='';say('Hi '+((U.n||'').split(' ')[0])+'! How can I help you today?');
+  const c=document.createElement('div');c.className='chips';
+  (U.r==='tenant'?['What is my room rent?','Show my recent payments','What are the utility rates?']:['Which rooms are vacant?','What are the current rates?','How many tenants do we have?']).forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>ask(t);c.append(b)});
+  log.append(c);
+}
+$$('.fab').onclick=()=>{win.hidden=!win.hidden;if(!win.hidden)input.focus()};
+$$('header button').onclick=()=>win.hidden=true;
+form.onsubmit=e=>{e.preventDefault();ask(input.value)};
+setInterval(()=>{const id=U?U.id:null;root.hidden=!id;if(id!==owner){owner=id;win.hidden=true;if(id)welcome()}},500);
 })();
