@@ -1,5 +1,5 @@
 <?php
-require 'config.php'; require 'ai-config.php'; require 'core.php';
+require 'config.php'; require 'ai-config.php'; require 'core.php'; require 'pay.php';
 header('Content-Type: application/json'); header('X-Content-Type-Options: nosniff'); header('Cache-Control: no-store');
 /* PHP sessions */
 $dir=sys_get_temp_dir().'/sb_sessions'; if(!is_dir($dir)) mkdir($dir,0700);
@@ -133,6 +133,8 @@ try{
       db()->run('UPDATE users SET role=? WHERE id=?',[s('role'),$id]); break;
     case 'PUT users/{id}/password': if($id===$U['id']) fail('Use My profile for your own password.'); db()->run('UPDATE users SET password_hash=? WHERE id=?',[password_hash(newPass(),PASSWORD_BCRYPT),$id]); break;
     case 'DELETE users/{id}': if($id===$U['id']) fail("You can't remove your own account."); db()->run('DELETE FROM users WHERE id=?',[$id]); break;
+    case 'POST pay': throttle(); $out=payStart($U); break;
+    case 'POST pay/verify': $out=payVerify($U); break;
     default: fail('Not found.',404);
   }
   echo json_encode($out);
