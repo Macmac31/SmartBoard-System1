@@ -23,12 +23,12 @@ class PasswordLogin {
   }
 }
 
-/* STRUCTURAL: Adapter - wraps the Gemini AI API behind one simple reply() method */
+/* STRUCTURAL: Adapter - wraps the Ollama AI API behind one simple reply() method */
 class AiAdapter {
   function reply(array $messages){
     if(!AI_API_KEY) fail('Add your AI API key in api/ai-config.php.',503);
-    $c=curl_init('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions');
-    curl_setopt_array($c,[CURLOPT_POST=>true,CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>30,
+    $c=curl_init('http://localhost:11434/v1/chat/completions');
+    curl_setopt_array($c,[CURLOPT_POST=>true,CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>120,
       CURLOPT_HTTPHEADER=>['Content-Type: application/json','Authorization: Bearer '.AI_API_KEY],
       CURLOPT_POSTFIELDS=>json_encode(['model'=>AI_MODEL,'messages'=>$messages])]);
     $raw=curl_exec($c); $code=curl_getinfo($c,CURLINFO_HTTP_CODE);
