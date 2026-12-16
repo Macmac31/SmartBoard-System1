@@ -1,9 +1,9 @@
 // MODEL: app data (S), the server API client, and the billing rules (bill, status, balances).
 let S=null,U=null,page='dash',MO=CUR,RF=addm(CUR,-2),RT=CUR,tab='in',LT=null;
 /* ---- server connection (Node + MySQL) ---- */
-const TK='sb_token',API=window.SB_API||((location.protocol.startsWith('http')&&(location.port==='3000'||!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)))?'/api':'http://localhost:3000/api');
+const TK='sb_token',API='api';
 async function api(m,u,b){let t=localStorage.getItem(TK),r;
-try{r=await fetch(API+u,{method:m,headers:{'Content-Type':'application/json',...(t?{Authorization:'Bearer '+t}:{})},body:b?JSON.stringify(b):undefined})}catch(e){throw Error('Cannot reach the SmartBoard server. Start it with:  npm start')}
+try{r=await fetch(API+u,{method:m,headers:{'Content-Type':'application/json',...(t?{Authorization:'Bearer '+t}:{})},body:b?JSON.stringify(b):undefined})}catch(e){throw Error('Cannot reach the SmartBoard server. Start Apache and MySQL in XAMPP.')}
 let j=await r.json().catch(()=>({}));
 if(r.status==401&&t&&u!='/login'){localStorage.removeItem(TK);localStorage.removeItem('sb_user');U=null;S=null;tab='in';R();throw Error(j.error||'Please log in again.')}
 if(!r.ok)throw Error(j.error||'Something went wrong.');return j}
