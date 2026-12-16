@@ -1,20 +1,18 @@
 /* Google Maps finder + online payment button */
 (function(){
 const css=document.createElement('style');
-css.textContent=`#mapbtn{position:fixed;right:24px;bottom:164px;z-index:55;border:0;border-radius:30px;padding:12px 18px;background:#315f53;color:#fff;font:600 14px sans-serif;cursor:pointer}
-#mapbox{position:fixed;inset:0;z-index:80;background:#0009;display:grid;place-items:center}#mapbox[hidden]{display:none}
+css.textContent=`#mapbox{position:fixed;inset:0;z-index:80;background:#0009;display:grid;place-items:center}#mapbox[hidden]{display:none}
 #mapbox>div{width:min(900px,94vw);background:#fff;color:#17251f;border-radius:16px;padding:14px;font-family:sans-serif}
 #mapbox form{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}#mapbox input{flex:1;min-width:180px;padding:10px;border:1px solid #ccc;border-radius:8px}
 #mapbox button,#mapbox a{padding:10px 14px;border:0;border-radius:8px;background:#315f53;color:#fff;text-decoration:none;cursor:pointer;margin:0;width:auto}
 #mapbox iframe{width:100%;height:65vh;border:0;border-radius:10px}`;
 document.head.append(css);
-document.body.insertAdjacentHTML('beforeend',`<button id="mapbtn" type="button">📍 Map</button>
-<div id="mapbox" hidden><div><form><input aria-label="Place to search" value="boarding house in Mati City, Davao Oriental"><button>Search</button><a target="_blank" rel="noopener">Open in Google Maps</a><button type="button" data-x>Close</button></form><iframe title="Google Map" loading="lazy"></iframe></div></div>`);
+document.body.insertAdjacentHTML('beforeend',`<div id="mapbox" hidden><div><form><input aria-label="Place to search" value="boarding house in Mati City, Davao Oriental"><button>Search</button><a target="_blank" rel="noopener">Open in Google Maps</a><button type="button" data-x>Close</button></form><iframe title="Google Map" loading="lazy"></iframe></div></div>`);
 const box=document.getElementById('mapbox'),f=box.querySelector('form'),i=f.querySelector('input');
 function show(){const q=encodeURIComponent(i.value.trim()||'boarding house in Philippines');
   box.querySelector('iframe').src='https://maps.google.com/maps?q='+q+'&output=embed';
   box.querySelector('a').href='https://www.google.com/maps/search/?api=1&query='+q;}
-document.getElementById('mapbtn').onclick=()=>{box.hidden=false;show()};
+window.openMap=()=>{box.hidden=false;show()};
 f.onsubmit=e=>{e.preventDefault();show()};
 box.querySelector('[data-x]').onclick=()=>box.hidden=true;
 

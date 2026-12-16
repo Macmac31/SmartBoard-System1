@@ -25,7 +25,7 @@ html[data-theme=dark] #ai{--bg:#18201d;--fg:#eef3f0;--soft:#232d29;--line:#33403
 document.head.appendChild(css);
 const root=document.createElement('div');root.id='ai';root.hidden=true;
 root.innerHTML=`<div class="win" role="dialog" aria-label="SmartBoard Assistant" hidden><header><div><b>SmartBoard Assistant</b><small>Powered by Gemini AI</small></div><button type="button" aria-label="Close chat">&times;</button></header><div class="log" aria-live="polite"></div><form><input maxlength="1000" placeholder="Type your question..." aria-label="Your question"><button>Send</button></form></div>
-<button type="button" class="fab" aria-label="Open AI assistant"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg></button>`;
+<button type="button" class="fab" aria-label="Open AI assistant"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M10 4l1.8 5.2L17 11l-5.2 1.8L10 18l-1.8-5.2L3 11l5.2-1.8z" fill="currentColor"/><path d="M18 3v5M15.5 5.5h5M18 16v4M16 18h4"/></svg></button>`;
 document.body.appendChild(root);
 const $$=s=>root.querySelector(s),win=$$('.win'),log=$$('.log'),form=$$('form'),input=$$('input'),send=$$('form button');
 let owner=null,busy=false;
